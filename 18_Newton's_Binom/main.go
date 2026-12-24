@@ -25,6 +25,28 @@ func potenz(wert int, exponent int) int {
 	return wert
 }
 
+func berechneGlieder(n int) []Glied {
+	glieder := make([]Glied, n+1)
+	koeffizient := 1
+	for k := 0; k <= n; k++ {
+		glieder[k] = Glied{
+			expA:         n - k,
+			expB:         k,
+			BinomKoeffiz: koeffizient,
+		}
+		koeffizient = koeffizient * (n - k) / (k + 1)
+	}
+	return glieder
+}
+
+func berechneWerte(a, b int, glieder []Glied) []int {
+	werte := make([]int, len(glieder))
+	for i, t := range glieder {
+		werte[i] = potenz(a, t.expA) * potenz(b, t.expB) * t.BinomKoeffiz
+	}
+	return werte
+}
+
 func druckeAlles(index int, glieder []Glied, werte []int, a, b, n int) {
 	fmt.Printf("%d)   (%d+%d)^%d\n", index+1, a, b, n)
 	for r, t := range glieder {
@@ -63,7 +85,6 @@ func druckeAlles(index int, glieder []Glied, werte []int, a, b, n int) {
 
 func main() {
 	fmt.Printf("Vereinfacht Newtonsches Binom berechnet in Golang\n\n\n")
-
 	eingaben := []Eingabe{
 		{A: 5, B: 70, N: 7},
 		{A: 2, B: 15, N: 4},
@@ -72,25 +93,12 @@ func main() {
 		{A: 0, B: 6, N: 3},
 		{A: 2, B: 8, N: 5},
 	}
-
 	for index, eingabe := range eingaben {
-		koeffizient := 1
 		a := eingabe.A
 		b := eingabe.B
 		n := eingabe.N
-		glieder := make([]Glied, eingabe.N+1)
-		werte := make([]int, eingabe.N+1)
-		for k := 0; k <= n; k++ { // die Indexe
-			glieder[k] = Glied{
-				expA:         n - k,
-				expB:         k,
-				BinomKoeffiz: koeffizient,
-			}
-			koeffizient = koeffizient * (n - k) / (k + 1)
-		}
-		for r, t := range glieder {
-			werte[r] = potenz(a, t.expA) * potenz(b, t.expB) * t.BinomKoeffiz
-		}
+		glieder := berechneGlieder(n)
+		werte := berechneWerte(a, b, glieder)
 		druckeAlles(index, glieder, werte, a, b, n)
 	}
 }
